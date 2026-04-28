@@ -1,0 +1,103 @@
+### car-pooling-go - Example HTTP requests
+### Replace placeholders with your own values, then run with the REST Client extension.
+
+@client_id = REPLACE_ME
+@client_secret = REPLACE_ME
+@casdoor_base = https://your-casdoor.example.com
+@driver_username = your-driver
+@driver_password = your-driver-password
+@passenger_username = your-passenger
+@passenger_password = your-passenger-password
+
+### Login as driver (OAuth2 password grant)
+# @name getTokenDriver
+POST {{casdoor_base}}/api/login/oauth/access_token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{client_id}}&client_secret={{client_secret}}&username={{driver_username}}&password={{driver_password}}
+
+###
+
+@token = {{getTokenDriver.response.body.access_token}}
+
+### Login as passenger
+# @name getTokenPassenger
+POST {{casdoor_base}}/api/login/oauth/access_token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{client_id}}&client_secret={{client_secret}}&username={{passenger_username}}&password={{passenger_password}}
+
+###
+
+@passengerToken = {{getTokenPassenger.response.body.access_token}}
+
+### Add a vehicle (driver)
+POST http://localhost:9093/api/v1/vehicle
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "make": "Fiat",
+  "model": "500",
+  "plate": "AB123CD",
+  "year": 2020,
+  "color": "red",
+  "seats": 4
+}
+
+### Create a trip (driver)
+POST http://localhost:9093/api/v1/trip
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fromName": "Naples",
+  "fromLatitude": 40.8518,
+  "fromLongitude": 14.2681,
+  "toName": "Rome",
+  "toLatitude": 41.9028,
+  "toLongitude": 12.4964,
+  "startAt": "2030-01-01T08:00:00Z",
+  "availableSeats": 3,
+  "vehicleId": 1
+}
+
+### Search trips (passenger)
+GET http://localhost:9093/api/v1/trip/search?fromLat=40.8518&fromLon=14.2681&toLat=41.9028&toLon=12.4964&startAt=2030-01-01T00:00:00Z&passengers=1
+Authorization: Bearer {{passengerToken}}
+
+### Book a trip (passenger)
+POST http://localhost:9093/api/v1/trip/1/book
+Content-Type: application/json
+Authorization: Bearer {{passengerToken}}
+
+{
+  "passengers": 1,
+  "note": "I'll be at the meeting point 5 min early"
+}
+
+### Process a booking (driver: accept / deny)
+POST http://localhost:9093/api/v1/trip/1/book/process
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "bookingId": 1,
+  "status": "CONFIRMED"
+}
+
+### Update trip status (driver)
+PATCH http://localhost:9093/api/v1/trip/1/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "STARTED"
+}
+
+### Reports - daily totals
+GET http://localhost:9093/api/v1/report/daily
+Authorization: Bearer {{token}}
+
+### GTFS feed (per tenant)
+GET http://localhost:9093/api/v1/gtfs/your-tenant

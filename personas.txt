@@ -1,0 +1,35 @@
+CREAZIONE ITINERARIO (A, P)
+A -> vuole offrire un passaggio
+A -> si registra all'applicazione (tramite IS)  
+A -> aggiunge alla piattaforma il suo veicolo                               ( POST /vehicle ) 
+A -> aggiunge viaggio                                                       ( POST /trip )
+    - mette a disposizione n posti                                               
+    - fornisce informazioni su veicolo, regole, tratta, autista                  
+P -> cerca itinerario                                                       ( GET /trip/search?from=:from&to=:to&startAt=:startAt&passengers=:passengers )
+P -> nota l'itinerario e vuole vedere le informazioni del autista           
+    - qui vedrà i dati del IS                                               ( GET /user/:id )
+    - i suoi veicoli                                                        ( GET /user/:id/vehicle )
+P -> manda richiesta al autista del itinerario                              ( POST /trip/:id/book )
+A -> decide se accettare/rifiutare richiesta                                ( POST /trip/:id/book/process )
+P -> riceve la notifica di accettazione/rifiuto                             notification server
+P -> se A accetta, può contattare l'autista privatamente da cellulare       .. contatto privato tramite telefono
+
+
+MODIFICA ITINERARIO (A, P) 
+A -> modifica informazioni viaggio (imposta stato "UPDATED")                ( PUT /trip/:id )
+P -> riceve notifica                                                        notification server
+
+CANCELLAZIONE ITINERARIO (A, P)
+A -> cancella viaggio (imposta stato "CANCELED")                            ( DELETE /trip:id )
+P -> riceve notifica                                                        notification server
+
+
+CANCELLAZIONE PRENOTAZIONE (A, P)
+P -> cancella prenotazione (entro un certo limite di tempo)                 ( DELETE /trip/:id/book/user/:user_id)
+A -> riceve notifica dell'avvenuta cancellazione                            notification server
+
+MODIFICA VEICOLO (A)
+A -> vuole aggiornare l'elenco di veicolo disponibili per un viaggio
+A -> aggiunge un nuovo veicolo                                              ( POST /vehicle )
+A -> aggiorna un veicolo già inserito                                       ( PUT /vehicle/:id )
+A -> elimina un veicolo (SOLO se non ha viaggi associati)                   ( DELETE /vehicle/:id )

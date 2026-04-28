@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package pb;
+
+option go_package = "internal/pb";
+
+// dependencies
+import "google/protobuf/timestamp.proto";
+
+// Status values: ARRIVING_ORIGIN, ARRIVED_ORIGIN, ARRIVING_STOP, ARRIVED_STOP, ARRIVING_DESTINATION, ARRIVED_DESTINATION, DELAY
+message TripStatusUpdate {
+    string id = 1;
+    string tripId = 2;
+    string status = 3;
+    int32 stopIndex = 4;
+    int32 delayMinutes = 5;
+    double locationLat = 6;
+    double locationLon = 7;
+    string note = 8;
+    google.protobuf.Timestamp createdAt = 9;
+}
+
+message CreateTripStatusUpdateRequest {
+    string tripId = 1;
+    string status = 2; // ARRIVING_ORIGIN, ARRIVED_ORIGIN, ARRIVING_STOP, ARRIVED_STOP, ARRIVING_DESTINATION, ARRIVED_DESTINATION, DELAY
+    int32 stopIndex = 3;
+    int32 delayMinutes = 4;
+    double locationLat = 5;
+    double locationLon = 6;
+    string note = 7;
+}
+
+message CreateTripStatusUpdateResponse {
+    string message = 1;
+    TripStatusUpdate statusUpdate = 2;
+}
+
+message GetTripStatusUpdatesRequest {
+    string tripId = 1;
+}
+
+message GetTripStatusUpdatesResponse {
+    string message = 1;
+    repeated TripStatusUpdate statusUpdates = 2;
+}

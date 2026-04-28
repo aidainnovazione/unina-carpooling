@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package pb;
+
+option go_package = "internal/pb";
+
+// dependencies
+import "google/api/annotations.proto";
+
+// dtos
+import "dtos/trip.proto";
+import "dtos/responses.proto";
+import "dtos/trip_status_update.proto";
+
+
+service TripService {
+    // GET
+    rpc GetTrip (GetTripRequest) returns (TripResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/trip/{id}"
+        };
+    }
+    rpc GetUserTrips (GetUserTripsRequest) returns (MultiTripResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/trip"
+        };
+    }
+    rpc GetUserTripsHistory (GetUserTripsHistoryRequest) returns (MultiTripResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/trip/history"
+        };
+    }
+    rpc SearchTrip (SearchTripRequest) returns (SearchTripResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/trip/search"
+            body: "*"
+        };
+    }
+
+    // POST
+    rpc AddTrip (AddTripRequest) returns (TripResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/trip"
+            body: "*"
+        };
+    }
+
+    // PUT
+    rpc UpdateTrip (UpdateTripRequest) returns (TripResponse) {
+        option (google.api.http) = {
+            put: "/api/v1/trip"
+            body: "*"
+        };
+    }
+
+    // DELETE
+    rpc DeleteTrip (DeleteTripRequest) returns (TripShortResponse) {
+        option (google.api.http) = {
+            delete: "/api/v1/trip/{id}"
+        };
+    }
+    rpc DeleteTripScoped (DeleteTripScopedRequest) returns (DeleteTripsResponse) {
+        option (google.api.http) = {
+            delete: "/api/v1/trip/{id}/scoped/{scope}"
+        };
+    }
+
+    // Trip Status Updates
+    rpc CreateTripStatusUpdate (CreateTripStatusUpdateRequest) returns (CreateTripStatusUpdateResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/trip/{tripId}/status"
+            body: "*"
+        };
+    }
+    rpc GetTripStatusUpdates (GetTripStatusUpdatesRequest) returns (GetTripStatusUpdatesResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/trip/{tripId}/status"
+        };
+    }
+}
+
+// request dtos
+message GetUserTripsRequest {}
+message GetUserTripsHistoryRequest {}
+
+message SearchTripRequest {
+    double fromLat = 1;
+    double fromLon = 2;
+    string fromDisplayName = 3;
+    double toLat = 4;
+    double toLon = 5;
+    string toDisplayName = 6;
+    string startAt = 7;
+    int32 passengers = 8;
+    // Preference parameters (match frontend naming)
+    int32 rangeTime = 9;         // minutes range to search before startAt
+    int32 distanceRadius = 10;   // radius in meters
+}
+
+message GetTripRequest {
+    string id = 1;
+}
+
+message DeleteTripRequest {
+    string id = 1;
+}
+
+message DeleteTripScopedRequest {
+    string id = 1;
+    pb.RecurrenceScope scope = 2;
+}

@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package pb;
+
+option go_package = "internal/pb";
+
+// dependencies
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// dtos
+import "dtos/report.proto";
+
+service ReportService {
+    rpc GetTotalTrips (google.protobuf.Empty) returns (TotalTripsResponse) {
+        option (google.api.http) = {
+        get: "/api/v1/report/trips"
+        };
+    }
+
+    rpc DailyTripsByMonth (DailyTripsByMonthRequest) returns (DailyTripsByMonthResponse) {
+      option (google.api.http) = {
+        get: "/api/v1/report/trips/daily"
+      };
+    }
+
+    rpc WeeklyTripsByMonth (WeeklyTripsByMonthRequest) returns (WeeklyTripsByMonthResponse) {
+      option (google.api.http) = {
+        get: "/api/v1/report/trips/weekly"
+      };
+    }
+}
+
+message TotalTripsResponse {
+  int64 totalTrips = 1;
+}
+
+message DailyTripsByMonthRequest {
+  string month = 1; // ISO date string (e.g. "2025-12-01") representing the month
+}
+
+message DailyTripsByMonthResponse {
+  repeated DailyTrip trips = 1;
+}
+
+message WeeklyTripsByMonthRequest {
+  string month = 1; // ISO date string representing the month
+}
+
+message WeeklyTripsByMonthResponse {
+  repeated WeeklyTrip weeks = 1;
+}
